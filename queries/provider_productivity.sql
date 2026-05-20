@@ -1,0 +1,22 @@
+SELECT
+    p.PROV_NAME,
+    cd.DEPT_ABBREVIATION AS clinic_name,
+    DATEPART(YEAR, pe.APPT_DTTM) AS visit_year,
+    DATEPART(MONTH, pe.APPT_DTTM) AS visit_month,
+    COUNT(pe.PAT_ENC_CSN_ID) AS visit_count,
+    SUM(pe.WRVU_VALUE) AS total_wrvus
+FROM PAT_ENC pe
+    INNER JOIN PROV p 
+        ON pe.VISIT_PROV_ID = p.PROV_ID
+    INNER JOIN CLARITY_DEP cd 
+        ON pe.DEPARTMENT_ID = cd.DEPARTMENT_ID
+WHERE
+    pe.APPT_STATUS_C = 2
+    AND pe.APPT_DTTM >= DATEADD(MONTH, -1, GETDATE())
+GROUP BY
+    p.PROV_NAME,
+    cd.DEPT_ABBREVIATION,
+    DATEPART(YEAR, pe.APPT_DTTM),
+    DATEPART(MONTH, pe.APPT_DTTM)
+ORDER BY
+    p.PROV_NAME
